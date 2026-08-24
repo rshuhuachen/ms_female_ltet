@@ -1,0 +1,6 @@
+data
+output
+.Rhistory
+*.DS_Store
+log
+logs

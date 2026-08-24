@@ -1,0 +1,57 @@
+
+"""
+# first access compute node
+srun --pty bash
+export PATH=/usr/bin:$PATH #to make sure the correct apptainer is used
+
+snakemake -n --rerun-triggers mtime --use-singularity --snakefile scripts/4_del_mutations/1_snpeff/snakefile\
+  --singularity-args "--bind /vol/cluster-data/rchen/git/ms_female_ltet:" \
+  --use-conda -c 1 
+
+
+snakemake --jobs 100 \
+--snakefile scripts/4_del_mutations/1_snpeff/snakefile \
+  --latency-wait 30 --rerun-incomplete \
+  -p \
+  --default-resources mem_mb=51200 threads=8 \
+  --use-singularity \
+  --singularity-args "--bind /vol/cluster-data/rchen/git/ms_female_ltet" \
+  --use-conda -c 1 \
+  --rerun-triggers mtime \
+  --cluster '
+      sbatch \
+        --export=ALL \
+        -n {threads} \
+        -e log/{name}.{jobid}.err \
+        -o log/{name}.{jobid}.out \
+        --mem={resources.mem_mb} ' \
+        --jn ancestral.{name}.{jobid}.sh \
+        --rerun-incomplete
+
+"""
+
+rule all:
+        input:
+                "output/processed/snps/ltet_filtered_ann_aa_females.vcf",
+                "output/processed/snps/ltet_filtered_ann_aa_females.vcf_wrongscaf.gz" 
+      
+rule convert_vcf_alleles:
+  input:
+    vcf = "output/processed/snps/ltet_filtered_ann_aa_females.vcf",
+    jsscript = "scripts/4_del_mutations/1_snpeff/script.js"
+  output:
+    gzvcf = "output/processed/snps/ltet_filtered_ann_aa_females.vcf_wrongscaf.gz"
+  resources:
+      mem_mb=25600
+  log:
+     "logs/convert_vcf_alleles.log"    
+  container: "/vol/cluster-data/rchen/git/ms_female_ltet/jvarkit_1b2aedf24.sif"
+  shell:
+    """
+    set -euo pipefail
+    (java -jar /opt/jvarkit/dist/jvarkit.jar \
+      vcffilterjdk \
+      -f {input.jsscript} {input.vcf} | \
+      bgzip > {output.gzvcf}) 2> {log}
+    """
+

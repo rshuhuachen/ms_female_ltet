@@ -10,4 +10,4 @@
 # launch with: sbatch scripts/1_genotyping/2_snpcall.sh
 
 #printf "%s\n" /vol/cluster-data/rchen/git/ms_female_ltet/output/processed/*sorted.bam > output/list_bamfiles_females.txt
-bcftools mpileup -f /vol/cluster-data/rchen/annotation/PO2979_Lyrurus_tetrix_black_grouse.RepeatMasked.fasta -a DP -C 50 -q 20 -b output/list_bamfiles_females.txt -I --threads 12 | bcftools call -Ov -v -m -o output/processed/ltet_female.vcf
+bcftools mpileup -f data/refgenome/refgenome_black_grouse.fasta -a DP -C 50 -q 20 -b output/list_bamfiles_females.txt -I --threads 12 | bcftools call -Ov -v -m -o output/processed/snps/ltet_female.vcf

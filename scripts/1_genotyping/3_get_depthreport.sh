@@ -1,2 +1,2 @@
-vcftools --vcf data/genomic/genomes/processed/ltet_chicks_adults.vcf --site-mean-depth --out data/genomic/genomes/processed/DC_report_chick
+vcftools --vcf output/processed/snps/ltet_female.vcf --site-mean-depth --out output/genomic/DC_report_females
 
